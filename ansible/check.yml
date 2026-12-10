@@ -1,0 +1,22 @@
+- name: Vérifier que les sites répondent
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  tasks:
+    - name: Appeler la page d'accueil de chaque serveur
+      ansible.builtin.uri:
+        url: "http://{{ item }}:{{ web_port }}/"
+        return_content: true
+        status_code: 200
+      loop: "{{ groups['web'] }}"
+      register: pages
+
+    - name: Vérifier que chaque page contient le nom de son serveur
+      ansible.builtin.assert:
+        that: item.item in item.content
+        success_msg: "{{ item.item }} : OK"
+        fail_msg: "{{ item.item }} : contenu inattendu"
+      loop: "{{ pages.results }}"
+      loop_control:
+        label: "{{ item.item }}"

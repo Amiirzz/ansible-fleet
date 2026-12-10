@@ -1,0 +1,34 @@
+name: ansible-fleet
+services:
+  control:
+    build: ./control
+    container_name: control
+    environment:
+      ANSIBLE_CONFIG: /ansible/ansible.cfg
+    volumes:
+      - ./ansible:/ansible
+      - ./tests:/tests
+      - ssh-keys:/keys
+    working_dir: /ansible
+    depends_on: [web1, web2]
+
+  web1:
+    build: ./node
+    container_name: web1
+    hostname: web1
+    volumes:
+      - ssh-keys:/keys:ro
+    ports:
+      - "8081:80"
+
+  web2:
+    build: ./node
+    container_name: web2
+    hostname: web2
+    volumes:
+      - ssh-keys:/keys:ro
+    ports:
+      - "8082:80"
+
+volumes:
+  ssh-keys:

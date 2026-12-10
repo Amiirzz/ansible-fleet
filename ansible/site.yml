@@ -1,0 +1,5 @@
+- name: Configurer les serveurs web
+  hosts: web
+  roles:
+    - common
+    - web

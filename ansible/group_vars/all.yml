@@ -1,0 +1,11 @@
+common_packages:
+  - curl
+  - htop
+  - tree
+  - iproute2
+
+app_user: deploy
+
+web_port: 80
+web_root: /var/www/lab
+site_title: "Ansible Fleet d'Amir"

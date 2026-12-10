@@ -1,0 +1,29 @@
+- name: Mettre à jour le cache apt (au plus une fois par heure)
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Installer les paquets de base
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+
+- name: Relire les informations réseau
+  ansible.builtin.setup:
+    gather_subset:
+      - network
+
+- name: Créer l'utilisateur applicatif
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Installer le message d'accueil (MOTD)
+  ansible.builtin.template:
+    src: motd.j2
+    dest: /etc/motd
+    owner: root
+    group: root
+    mode: "0644"
