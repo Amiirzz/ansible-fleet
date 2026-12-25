@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qualite:
+    name: Vérifier le code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+
+      - name: Terraform (format et syntaxe)
+        working-directory: terraform
+        run: |
+          terraform fmt -check -diff
+          terraform init -backend=false
+          terraform validate
+
+      - name: Ansible (bonnes pratiques)
+        working-directory: ansible
+        run: |
+          pipx install ansible-lint
+          ansible-lint site.yml check.yml
+
+  deploiement:
+    name: Déployer et tester
+    needs: qualite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+
+      - name: Créer les machines
+        working-directory: terraform
+        run: |
+          terraform init
+          terraform apply -auto-approve
+
+      - name: Configurer et tester avec Ansible
+        run: docker exec control sh /tests/run_tests.sh
+
+      - name: Tester une panne puis un redémarrage de web1
+        run: |
+          docker stop web1
+          curl --fail --silent --show-error --max-time 10 http://localhost:8080 | grep web2
+          docker start web1
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8081 | grep web1
+
+      - name: Afficher les journaux en cas d'échec
+        if: failure()
+        run: |
+          docker ps --all
+          for c in control web1 web2 lb; do echo "--- $c"; docker logs --tail 30 "$c" || true; done
+
+      - name: Tout supprimer
+        if: always()
+        working-directory: terraform
+        run: terraform destroy -auto-approve
