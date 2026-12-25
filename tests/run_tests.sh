@@ -28,7 +28,7 @@ if grep -Eq "changed=[1-9]|failed=[1-9]|unreachable=[1-9]" /tmp/run2.log; then
 fi
 echo "OK : changed=0 sur toutes les machines"
 
-echo "== 5/5 Les sites répondent"
+echo "== 5/5 Les sites et le load balancer répondent"
 ansible-playbook check.yml
 
 echo "TOUS LES TESTS SONT OK"

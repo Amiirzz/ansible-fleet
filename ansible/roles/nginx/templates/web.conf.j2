@@ -1,6 +1,6 @@
 server {
-    listen {{ web_port }} default_server;
-    server_name {{ ansible_hostname }};
+    listen {{ nginx_port }} default_server;
+    server_name {{ ansible_facts['hostname'] }};
     root {{ web_root }};
     index index.html;
 

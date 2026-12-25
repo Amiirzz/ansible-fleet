@@ -1,51 +1,15 @@
-- name: Installer nginx
-  ansible.builtin.apt:
-    name: nginx
-    state: present
-
 - name: Créer le dossier du site
   ansible.builtin.file:
     path: "{{ web_root }}"
     state: directory
-    owner: www-data
-    group: www-data
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
     mode: "0755"
 
 - name: Déployer la page d'accueil
   ansible.builtin.template:
     src: index.html.j2
     dest: "{{ web_root }}/index.html"
-    owner: www-data
-    group: www-data
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
     mode: "0644"
-
-- name: Déployer la configuration du site nginx
-  ansible.builtin.template:
-    src: lab.conf.j2
-    dest: /etc/nginx/sites-available/lab
-    mode: "0644"
-  notify:
-    - Valider la configuration nginx
-    - Redémarrer nginx
-
-- name: Activer le site
-  ansible.builtin.file:
-    src: /etc/nginx/sites-available/lab
-    dest: /etc/nginx/sites-enabled/lab
-    state: link
-  notify:
-    - Valider la configuration nginx
-    - Redémarrer nginx
-
-- name: Désactiver le site par défaut
-  ansible.builtin.file:
-    path: /etc/nginx/sites-enabled/default
-    state: absent
-  notify:
-    - Valider la configuration nginx
-    - Redémarrer nginx
-
-- name: S'assurer que nginx est démarré
-  ansible.builtin.service:
-    name: nginx
-    state: started
