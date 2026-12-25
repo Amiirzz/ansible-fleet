@@ -1,0 +1,12 @@
+*.retry
+.env
+id_ed25519*
+__pycache__/
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+
+ansible/inventory.ini
