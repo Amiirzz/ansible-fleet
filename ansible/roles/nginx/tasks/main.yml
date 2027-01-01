@@ -1,0 +1,35 @@
+- name: Installer nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Déployer la configuration nginx
+  ansible.builtin.template:
+    src: "{{ nginx_site_template }}"
+    dest: /etc/nginx/sites-available/lab
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Recharger nginx
+
+- name: Activer le site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/lab
+    dest: /etc/nginx/sites-enabled/lab
+    state: link
+  notify: Recharger nginx
+
+- name: Désactiver le site par défaut
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Recharger nginx
+
+- name: Valider la configuration nginx
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: S'assurer que nginx est démarré
+  ansible.builtin.service:
+    name: nginx
+    state: started

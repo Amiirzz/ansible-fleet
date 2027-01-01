@@ -8,11 +8,6 @@
     name: "{{ common_packages }}"
     state: present
 
-- name: Relire les informations réseau
-  ansible.builtin.setup:
-    gather_subset:
-      - network
-
 - name: Créer l'utilisateur applicatif
   ansible.builtin.user:
     name: "{{ app_user }}"

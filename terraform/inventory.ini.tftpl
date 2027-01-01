@@ -1,0 +1,12 @@
+[web]
+%{ for name, node in web ~}
+${name} ansible_host=${node.ip}
+%{ endfor ~}
+
+[loadbalancer]
+%{ for name, node in lb ~}
+${name} ansible_host=${node.ip}
+%{ endfor ~}
+
+[all:vars]
+nginx_port=${http_port}

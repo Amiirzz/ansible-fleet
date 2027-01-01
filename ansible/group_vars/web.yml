@@ -1,0 +1,4 @@
+nginx_site_template: web.conf.j2
+
+web_root: /var/www/lab
+site_title: "Ansible Fleet d'Amir"

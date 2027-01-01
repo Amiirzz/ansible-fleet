@@ -1,5 +1,15 @@
+- name: Configurer la base de toutes les machines
+  hosts: all
+  roles:
+    - common
+
 - name: Configurer les serveurs web
   hosts: web
   roles:
-    - common
     - web
+    - nginx
+
+- name: Configurer le load balancer
+  hosts: loadbalancer
+  roles:
+    - nginx
